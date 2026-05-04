@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMS — FSM Film Studio Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{
+  --sb:#1c0f08;--sb2:#2a1208;--red:#c0392b;--red2:#e74c3c;--red3:#a93226;
+  --bg:#f4ede8;--white:#fff;--card:#fff;
+  --t1:#1a0a05;--t2:#5a3a2a;--t3:#9a7060;
+  --bdr:#e8ddd5;--bdr2:#d5c5b8;
+  --green:#22a35a;--yellow:#e8a020;--orange:#d4600a;
+  --r:8px;--r2:5px;--r3:14px;
+}
+body{background:var(--bg);color:var(--t1);font-size:13px;min-height:100vh}
+.screen { display: none; min-height: 100vh; }
+.screen.active{display:flex;flex-direction:column}
+
+/* SIDEBAR */
+.layout{display:flex;flex:1;overflow:hidden;min-height:0}
+.sb{width:210px;background:var(--sb);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb::-webkit-scrollbar{width:0}
+.sb-brand{padding:16px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo{width:34px;height:34px;background:var(--red);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-name{color:#fff;font-weight:800;font-size:14px}
+.sb-sub{color:rgba(255,255,255,.4);font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.sb-nav{flex:1;padding:8px 0}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 14px;color:rgba(255,255,255,.55);font-size:12.5px;cursor:pointer;transition:all .15s;position:relative;border-left:3px solid transparent}
+.sb-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+.sb-item.on{background:var(--red);color:#fff;border-left-color:transparent}
+.sb-item .ico{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-badge{background:var(--green);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto}
+.sb-section{padding:10px 14px 3px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.25)}
+.sb-footer{border-top:1px solid rgba(255,255,255,.07);padding:10px 0}
+.sb-user{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer}
+.sb-ava{width:30px;height:30px;border-radius:50%;background:var(--red3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-uname{color:#fff;font-size:12px;font-weight:600}
+.sb-urole{color:rgba(255,255,255,.4);font-size:10px}
+
+/* TOPBAR */
+.topbar{background:var(--white);border-bottom:1px solid var(--bdr);padding:0 22px;height:54px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-left h2{font-size:19px;font-weight:800;color:var(--t1)}
+.tb-left p{font-size:11px;color:var(--t3);margin-top:1px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-search{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--bdr);border-radius:7px;padding:7px 12px;font-size:12px;color:var(--t3);width:220px}
+.tb-notif{width:32px;height:32px;border-radius:7px;background:var(--bg);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;position:relative}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;position:absolute;top:5px;right:5px;border:1.5px solid #fff}
+.tb-user{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 10px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg)}
+.tb-ava{width:26px;height:26px;border-radius:50%;background:var(--red3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:20px 22px;background:var(--bg)}
+.main::-webkit-scrollbar{width:5px}
+.main::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--bdr)}
+.cp{padding:16px 18px}
+
+/* STAT CARDS */
+.stats-row{display:grid;gap:12px;margin-bottom:18px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.stat-c{background:var(--white);border-radius:var(--r);border:1px solid var(--bdr);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stat-ico{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ico-g{background:#e6f7ee}.ico-y{background:#fef3e0}.ico-r{background:#fce8e6}.ico-b{background:#e8f0fe}.ico-br{background:#f0ebe5}
+.stat-num{font-size:22px;font-weight:800;color:var(--t1);line-height:1}
+.stat-lbl{font-size:11px;color:var(--t3);margin-top:2px}
+.stat-tag{font-size:10px;color:var(--green);font-weight:600;margin-top:2px}
+
+/* BADGES */
+.b{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bav{background:#e6f7ee;color:#155724}
+.bpd{background:#fef3e0;color:#856404}
+.brj{background:#fce8e6;color:#721c24}
+.bnw{background:#e6f7ee;color:#155724}
+.bbl{background:#e8f0fe;color:#1a56db}
+.bon{background:#fef3e0;color:#856404}
+.bbr{background:#fce8e6;color:#721c24}
+.bgy{background:#f0f0f0;color:#555}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:var(--r2);font-size:12px;font-weight:600;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{background:var(--red3)}
+.btn-o{background:transparent;color:var(--red);border:1.5px solid var(--red)}.btn-o:hover{background:#fce8e6}
+.btn-g{background:var(--bg);color:var(--t2);border:1px solid var(--bdr)}.btn-g:hover{background:var(--bdr)}
+.btn-gr{background:var(--green);color:#fff}.btn-gr:hover{background:#1a854a}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-xs{padding:2px 7px;font-size:10px;border-radius:4px}
+.btn-fw{width:100%;justify-content:center}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;padding:9px 14px;border-bottom:1.5px solid var(--bdr);text-align:left;background:#faf6f2;white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid #f5ede8;vertical-align:middle;font-size:12px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fdf8f5}
+.tbl-item{display:flex;align-items:center;gap:10px}
+.tbl-th{width:36px;height:36px;border-radius:7px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;border:1px solid var(--bdr)}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fl{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.4px}
+.fi,.fs,.ft{padding:8px 11px;border:1.5px solid var(--bdr);border-radius:var(--r2);font-size:12.5px;color:var(--t1);background:var(--bg);outline:none;font-family:inherit;transition:border .15s;width:100%}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--red);background:#fff}
+.ft{resize:vertical;min-height:70px}
+.fi::placeholder,.ft::placeholder{color:var(--t3)}
+.form-row{display:grid;gap:12px}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--bg);padding:3px;border-radius:var(--r2);margin-bottom:14px;border:1px solid var(--bdr)}
+.tab{flex:1;padding:6px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;color:var(--t3);text-align:center;transition:all .15s;border:none;background:transparent}
+.tab.on{background:#fff;color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* CHIPS */
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--bdr);background:#fff;color:var(--t2);transition:all .15s}
+.chip.on,.chip:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhdr{padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mtitle{font-size:15px;font-weight:800;color:var(--t1)}
+.mclose{width:26px;height:26px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--t2)}
+.mbody{padding:0 20px}
+.mfoot{padding:14px 20px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--bdr);margin-top:14px}
+
+/* NOTIF */
+.notifs{position:fixed;top:14px;right:14px;z-index:10000;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.ntf{background:var(--sb);color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;font-weight:600;border-left:4px solid var(--red);opacity:0;transform:translateX(20px);transition:all .3s;max-width:280px}
+.ntf.show{opacity:1;transform:translateX(0)}
+
+/* AUTH */
+.auth-wrap{min-height:100vh;background:linear-gradient(135deg,#0e0604 0%,#1c0f08 45%,#5a1810 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-box{background:#fff;border-radius:14px;padding:32px;width:100%;max-width:380px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.auth-logo{width:56px;height:56px;background:var(--red);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px}
+
+/* GUEST TOPBAR */
+.gtop{background:var(--sb2);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.gbrand{display:flex;align-items:center;gap:10px;color:#fff;font-size:14px;font-weight:800}
+.glinks{display:flex;gap:2px}
+.glink{padding:7px 13px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:rgba(255,255,255,.6);background:transparent;border:none;transition:all .15s}
+.glink:hover,.glink.on{background:rgba(255,255,255,.1);color:#fff}
+.gsearch{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:6px 12px;display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.5);font-size:11px;width:200px}
+
+/* LIST ITEMS */
+.li{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #f5ede8}
+.li:last-child{border-bottom:none}
+.li-ico{width:42px;height:42px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;border:1px solid var(--bdr)}
+.li-info{flex:1;min-width:0}
+.li-n{font-weight:700;font-size:12.5px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-s{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* REQ CARD */
+.rc{background:#fff;border-radius:var(--r);border:1px solid var(--bdr);border-left:4px solid var(--bdr);padding:13px 15px;margin-bottom:9px}
+.rc.pd{border-left-color:var(--yellow)}
+.rc.ap{border-left-color:var(--green)}
+.rc.rj{border-left-color:var(--red)}
+.rc-id{font-size:10px;color:var(--t3);font-family:monospace;font-weight:600}
+.rc-t{font-weight:700;font-size:13px;color:var(--t1);margin-top:2px}
+.rc-m{font-size:11px;color:var(--t3);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.rc-acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+
+/* CATALOG */
+.hero{background:var(--sb2);border-radius:var(--r);overflow:hidden;position:relative;min-height:190px;display:flex;margin-bottom:18px}
+.hero-l{padding:28px 28px;z-index:1;max-width:55%}
+.hero-r{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:1}
+.hero-feat{background:rgba(255,255,255,.1);border-radius:8px;padding:9px 13px;display:flex;gap:8px;align-items:center;font-size:11.5px;color:#fff;min-width:170px}
+.eq-card{background:#fff;border-radius:var(--r);border:1px solid var(--bdr);overflow:hidden;cursor:pointer;transition:transform .15s}
+.eq-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.eq-thumb{height:110px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:40px;border-bottom:1px solid var(--bdr)}
+.eq-body{padding:11px}
+.eq-cat{font-size:9px;text-transform:uppercase;font-weight:700;color:var(--red);letter-spacing:.5px;margin-bottom:2px}
+.eq-name{font-weight:700;font-size:12.5px;color:var(--t1)}
+.eq-price{color:var(--red);font-weight:800;font-size:13px;margin-top:5px}
+
+/* INFO ROW */
+.ir{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f5ede8;font-size:12px}
+.ir:last-child{border-bottom:none}
+.ik{color:var(--t3);min-width:150px;font-weight:600;flex-shrink:0}
+.iv{color:var(--t1);flex:1}
+
+/* PROGRESS */
+.pbg{background:var(--bdr);border-radius:4px;height:7px;overflow:hidden;margin-top:5px}
+.pfill{height:100%;border-radius:4px;background:var(--red);transition:width .4s}
+
+/* PROFILE COVER */
+.pcover{height:150px;background:linear-gradient(135deg,#2a1208,#8b2020);border-radius:var(--r) var(--r) 0 0;position:relative}
+.pava{width:76px;height:76px;border-radius:50%;border:4px solid #fff;position:absolute;bottom:-34px;left:22px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--t2)}
+
+/* QUICK ACTIONS */
+.qa-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.qa{background:#fff;border-radius:var(--r);border:1px solid var(--bdr);padding:11px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.qa:hover{border-color:var(--red);background:#fff8f6}
+.qa-ico{font-size:20px;margin-bottom:5px}
+.qa-l{font-size:10.5px;font-weight:700;color:var(--t2);line-height:1.3}
+.qa-s{font-size:9.5px;color:var(--t3);margin-top:2px}
+
+/* SECTION */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.st{font-size:13.5px;font-weight:700;color:var(--t1)}
+.va{font-size:12px;color:var(--red);font-weight:600;cursor:pointer}
+
+/* MINI BAR */
+.mbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mbl{width:120px;font-size:11px;color:var(--t3);flex-shrink:0}
+.mbbg{flex:1;height:7px;background:var(--bdr);border-radius:4px;overflow:hidden}
+.mbfill{height:100%;border-radius:4px;background:var(--red)}
+.mbv{width:34px;font-size:11px;font-weight:700;color:var(--red);text-align:right}
+
+/* PERM ROW */
+.perm{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5ede8;font-size:12px}
+.perm:last-child{border-bottom:none}
+
+/* STUDIO CARD */
+.studio-c{background:#fff;border-radius:var(--r);border:1px solid var(--bdr);overflow:hidden}
+.studio-thumb{height:95px;display:flex;align-items:center;justify-content:center;font-size:36px;border-bottom:1px solid var(--bdr)}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--bdr)}
+.pag-btns{display:flex;gap:4px}
+
+/* BOOKING ITEM */
+.bk{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #f5ede8;cursor:pointer}
+.bk:last-child{border-bottom:none}
+.bk-thumb{width:50px;height:40px;border-radius:6px;background:var(--sb2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.fade{animation:fadeUp .2s ease}
+
+/* GUEST content scroll */
+.gcontent{flex:1;overflow-y:auto;padding:20px 22px;background:var(--bg)}
+.gcontent::-webkit-scrollbar{width:5px}
+.gcontent::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="notifs" id="notifs"></div>
+<div class="modal-bg" id="mbg" style="display:none" onclick="if(event.target===this)cm()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhdr"><div class="mtitle" id="mtitle"></div><button class="mclose" onclick="cm()">✕</button></div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mfoot" id="mfoot"></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="screen active" id="s-auth">
+<div class="auth-wrap">
+<div class="auth-box">
+  <div style="text-align:center;margin-bottom:22px">
+    <div class="auth-logo">🎬</div>
+    <div style="font-size:20px;font-weight:800;color:var(--t1);margin-top:8px">FSM</div>
+    <div style="font-size:11px;color:var(--t3);margin-top:2px">FSM — Film Studio Management</div>
+  </div>
+  <div class="tabs" id="atabs">
+    <button class="tab on" onclick="sw('atabs',this);g('lp').style.display='block';g('le').style.display='none'">📱 Phone Number</button>
+    <button class="tab" onclick="sw('atabs',this);g('lp').style.display='none';g('le').style.display='block'">✉️ Email</button>
+  </div>
+  <div id="lp"><div class="fg"><label class="fl">Phone Number</label><input class="fi" placeholder="+1 (555) 000-0000" type="tel"></div></div>
+  <div id="le" style="display:none"><div class="fg"><label class="fl">Email Address</label><input class="fi" placeholder="name@ilmstudio.com" type="email"></div></div>
+  <div class="fg"><label class="fl">Password</label><input class="fi" placeholder="••••••••" type="password"></div>
+  <button class="btn btn-r btn-fw" style="padding:10px;font-size:13px;border-radius:7px;margin-bottom:9px" onclick="go('employee')">Sign In →</button>
+  <button class="btn btn-g btn-fw" style="border-radius:7px;margin-bottom:16px" onclick="go('guest')">👤 Continue as Guest</button>
+  <div style="border-top:1px solid var(--bdr);padding-top:14px">
+    <p style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:9px">Quick demo — sign in as:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      <button class="btn btn-g" style="justify-content:center;border-radius:6px" onclick="go('owner')">🔑 Owner</button>
+      <button class="btn btn-g" style="justify-content:center;border-radius:6px" onclick="go('manager')">👔 Manager</button>
+      <button class="btn btn-g" style="justify-content:center;border-radius:6px" onclick="go('employee')">🧑 Employee</button>
+      <button class="btn btn-g" style="justify-content:center;border-radius:6px" onclick="go('guest')">🛍 Guest View</button>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:11px;color:var(--t3);margin-top:12px">No account? <span style="color:var(--red);cursor:pointer;font-weight:700" onclick="ss('s-reg')">Register</span></p>
+</div>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen" id="s-reg">
+<div class="auth-wrap">
+<div class="auth-box">
+  <div style="text-align:center;margin-bottom:20px"><div class="auth-logo" style="background:var(--sb)">📝</div><div style="font-size:18px;font-weight:800;margin-top:8px">Create Account</div><div style="font-size:11px;color:var(--t3);margin-top:2px">Join FMS — ILM Studio</div></div>
+  <div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">First Name</label><input class="fi" placeholder="John"></div><div class="fg" style="margin:0"><label class="fl">Last Name</label><input class="fi" placeholder="Smith"></div></div>
+  <div style="margin-top:12px"></div>
+  <div class="fg"><label class="fl">Email</label><input class="fi" type="email" placeholder="name@ilmstudio.com"></div>
+  <div class="fg"><label class="fl">Phone</label><input class="fi" type="tel" placeholder="+1 (555) 000-0000"></div>
+  <div class="fg"><label class="fl">Position</label><select class="fs"><option>Warehouse Staff</option><option>Manager</option><option>Owner</option></select></div>
+  <div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">Password</label><input class="fi" type="password" placeholder="••••••••"></div><div class="fg" style="margin:0"><label class="fl">Confirm</label><input class="fi" type="password" placeholder="••••••••"></div></div>
+  <div style="margin-top:4px"></div>
+  <button class="btn btn-r btn-fw" style="padding:10px;font-size:13px;border-radius:7px;margin-bottom:9px" onclick="ntf('Account created! Awaiting admin approval.');ss('s-auth')">Create Account ✓</button>
+  <p style="text-align:center;font-size:11px;color:var(--t3)">Have an account? <span style="color:var(--red);cursor:pointer;font-weight:700" onclick="ss('s-auth')">Sign in</span></p>
+</div>
+</div>
+</div>
+
+<!-- GUEST VIEW -->
+<div class="screen" id="s-guest">
+  <div class="gtop">
+    <div class="gbrand"><div class="sb-logo" style="width:30px;height:30px;font-size:14px">🎬</div><div><div>FSM</div><div style="font-size:8px;letter-spacing:1px;opacity:.4;text-transform:uppercase;font-weight:400">ILM Studio</div></div></div>
+    <div class="glinks">
+      <button class="glink on" id="gl-catalog" onclick="gp('catalog')">Catalog</button>
+      <button class="glink" id="gl-studios" onclick="gp('studios')">Studios / Spaces</button>
+      <button class="glink" id="gl-projects" onclick="gp('projects')">How It Works</button>
+      <button class="glink" id="gl-team" onclick="gp('team')">About ILM Studio</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="gsearch">🔍 Search equipment, studios...</div>
+      <button class="btn btn-r btn-sm" onclick="go('employee')">Browse Studios</button>
+      <button class="btn btn-g btn-sm" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff" onclick="ss('s-auth')">Login / Register</button>
+    </div>
+  </div>
+  <div class="gcontent" id="gc"></div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="s-app">
+  <div class="layout">
+    <div class="sb" id="sidebar">
+      <div class="sb-brand"><div class="sb-logo">🎬</div><div><div class="sb-name">FSM</div><div class="sb-sub">Film Studio Management</div></div></div>
+      <div class="sb-nav" id="sbnav"></div>
+      <div class="sb-footer">
+        <div class="sb-user" onclick="roleMenu()">
+          <div class="sb-ava" id="sbava">AJ</div>
+          <div><div class="sb-uname" id="sbname">Alex Johnson</div><div class="sb-urole" id="sbrole">Employee</div></div>
+        </div>
+        <div class="sb-item" onclick="ss('s-auth')"><span class="ico">🚪</span>Logout</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="topbar">
+        <div class="tb-left"><h2 id="tbtitle">Dashboard</h2><p id="tbsub">Welcome back!</p></div>
+        <div class="tb-right">
+          <div class="tb-search">🔍 <span>Search equipment, spaces, bookings...</span></div>
+          <div class="tb-notif">🔔<div class="notif-dot"></div></div>
+          <div class="tb-user" onclick="roleMenu()">
+            <div class="tb-ava" id="tbava">AJ</div>
+            <div style="margin-left:2px"><div style="font-size:12px;font-weight:600;color:var(--t1)" id="tbname">Alex Johnson</div><div style="font-size:10px;color:var(--t3)" id="tbrole">Employee</div></div>
+            <span style="font-size:10px;color:var(--t3);margin-left:5px">▾</span>
+          </div>
+        </div>
+      </div>
+      <div class="main fade" id="appmain"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+let role='employee', curP='home';
+const RC={
+  owner:{name:'Thomas Anderson',role:'Owner',ava:'TA',nav:[
+    {p:'home',i:'🏠',l:'Home'},{p:'warehouse',i:'📦',l:'Warehouse'},{p:'requests',i:'📋',l:'Employee Requests'},{p:'history',i:'📜',l:'Request History'},{p:'profile',i:'👤',l:'Profile'},{p:'help',i:'❓',l:'Help & Support'}
+  ]},
+  manager:{name:'John Manager',role:'Manager',ava:'JM',nav:[
+    {p:'home',i:'🏠',l:'Dashboard'},{p:'equipment',i:'📦',l:'Equipment'},{p:'mstudios',i:'🏢',l:'Studio Spaces'},{p:'bookings',i:'📅',l:'Bookings'},{p:'personnel',i:'👥',l:'Personnel'},{p:'inventory',i:'📋',l:'Inventory'},{p:'create-req',i:'➕',l:'Create Request',badge:'New'},{p:'reports',i:'📊',l:'Reports'},{p:'settings',i:'⚙',l:'Settings'},{p:'help',i:'❓',l:'Help & Support'}
+  ]},
+  employee:{name:'Alex Johnson',role:'Employee',ava:'AJ',nav:[
+    {p:'home',i:'🏠',l:'Home'},{p:'warehouse',i:'📦',l:'Warehouse'},{p:'send-req',i:'📤',l:'Send Request'},{p:'my-reqs',i:'📋',l:'My Requests'},{p:'history',i:'📜',l:'Request History'},{p:'profile',i:'👤',l:'Profile'},{p:'help',i:'❓',l:'Help & Support'}
+  ]}
+};
+
+// ── UTILS ──
+function g(id){return document.getElementById(id)}
+function ss(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));g(id).classList.add('active')}
+function ntf(msg){
+  const el=document.createElement('div');el.className='ntf';el.textContent=msg;g('notifs').appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),350)},2700);
+}
+function sm(title,body,foot){g('mtitle').innerHTML=title;g('mbody').innerHTML=body;g('mfoot').innerHTML=foot||`<button class="btn btn-g" onclick="cm()">Close</button>`;g('mbg').style.display='flex'}
+function cm(){g('mbg').style.display='none'}
+function sw(cid,btn){g(cid).querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+function chip(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');ntf('Filter applied')}
+
+// ── AUTH ──
+function go(r){
+  if(r==='guest'){gpInit();ss('s-guest');return}
+  role=r;buildSB();rp('home');ss('s-app');ntf('Signed in as: '+RC[r].role);
+}
+function roleMenu(){
+  sm('Switch Role',
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:6px">
+      ${['owner','manager','employee','guest'].map(r=>`<button class="btn btn-g btn-fw" style="padding:10px;justify-content:center" onclick="go('${r}');cm()">${r==='owner'?'🔑 Owner':r==='manager'?'👔 Manager':r==='employee'?'🧑 Employee':'🛍 Guest View'}</button>`).join('')}
+    </div>`,`<button class="btn btn-g" onclick="cm()">Cancel</button>`);
+}
+
+// ── SIDEBAR ──
+function buildSB(){
+  const c=RC[role];
+  ['sbava','tbava'].forEach(id=>g(id).textContent=c.ava);
+  ['sbname','tbname'].forEach(id=>g(id).textContent=c.name);
+  ['sbrole','tbrole'].forEach(id=>g(id).textContent=c.role);
+  let h='';
+  c.nav.forEach(n=>{
+    h+=`<div class="sb-item${n.p===curP?' on':''}" onclick="rp('${n.p}')"><span class="ico">${n.i}</span>${n.l}${n.badge?`<span class="sb-badge">${n.badge}</span>`:''}</div>`;
+  });
+  g('sbnav').innerHTML=h;
+}
+function rp(pid){
+  curP=pid;buildSB();
+  const c=RC[role];
+  const nav=c.nav.find(n=>n.p===pid);
+  const titles={home:role==='manager'?'Manager Dashboard':'Home',warehouse:'Warehouse / Inventory',warehouse:'Warehouse / Inventory','send-req':'Send Request','my-reqs':'My Requests',requests:'Employee Requests',history:'Request History','create-req':'Create Request',profile:'My Profile',help:'Help & Support',equipment:'Equipment',mstudios:'Studio Spaces',bookings:'Bookings',personnel:'Personnel',inventory:'Inventory',reports:'Reports',settings:'Settings'};
+  const subs={home:role==='manager'?"Welcome back, Manager! Here's what's happening in the warehouse today.":"Welcome back, "+c.name+" 👋",warehouse:'View all studio inventory and current statuses.','send-req':'Submit a request for inventory items.','my-reqs':'Track all your submitted requests.',requests:'Review and take action on all employee requests.',history:'Track and review all your previous requests.','create-req':'Submit a new equipment or personnel change request.',profile:'View and manage your profile information.',help:'Get assistance and support.'};
+  g('tbtitle').textContent=titles[pid]||nav?.l||pid;
+  g('tbsub').textContent=subs[pid]||'';
+  const fn=P[pid]||P['404'];
+  g('appmain').innerHTML=fn();
+  g('appmain').classList.remove('fade');void g('appmain').offsetWidth;g('appmain').classList.add('fade');
+}
+
+// ══════════ PAGES ══════════
+const P={
+
+// ── HOME (Owner) ──
+home:()=>{
+  if(role==='manager') return mgrHome();
+  if(role==='employee') return empHome();
+  return `
+  <div class="stats-row g4">
+    ${sc('📦','ico-g','892','Available Items','Available','')}
+    ${sc('🔄','ico-y','356','Rented Items','On Rent','')}
+    ${sc('🔧','ico-r','28','Broken Items','Needs Repair','')}
+    ${sc('📋','ico-b','5','My Active Requests','In Progress','')}
+  </div>
+  <div class="g2" style="gap:14px">
+    <div class="card cp">
+      <div class="sh"><div class="st">Recently Added Inventory</div><div class="va" onclick="rp('warehouse')">View all</div></div>
+      ${li('📷','ARRI Alexa 35','Camera · Added May 23, 2025','bav','Available')}
+      ${li('💡','Amaran P60x','Lighting · Added May 23, 2025','bav','Available')}
+      ${li('🎥','DJI Ronin 4D','Gimbal Camera · Added May 22, 2025','bav','Available')}
+      ${li('🎙','Sennheiser MKH 416','Audio Equipment · Added May 21, 2025','bav','Available')}
+    </div>
+    <div class="card cp">
+      <div class="sh"><div class="st">Recent Requests</div><div class="va" onclick="rp('requests')">View all</div></div>
+      ${rli('ARRI Alexa 35 Camera','Request ID: #INV-0523','May 23, 2025','ap')}
+      ${rli('Aputure 600d Pro Lighting','Request ID: #INV-0522','May 22, 2025','pd')}
+      ${rli('Production Assistant (John Doe)','Request ID: #PER-0521','May 22, 2025','ap')}
+      ${rli('Canon CN-E 24mm Lens','Request ID: #INV-0520','May 21, 2025','rj')}
+    </div>
+  </div>
+  <div class="card cp" style="margin-top:14px">
+    <div class="st" style="margin-bottom:11px">Quick Actions</div>
+    <div class="qa-grid">
+      ${qa('📦','Go to Inventory','Browse all items',"rp('warehouse')")}
+      ${qa('🚚','Call Logistics','Deliver to set',"ntf('Calling logistics team...')")}
+      ${qa('🔧','Tech Support','Get assistance',"ntf('Connecting to tech support...')")}
+      ${qa('📋','My Requests','Review history',"rp('history')")}
+      ${qa('🚨','Urgent Request','Request now',"urgentReq()",'btn-r')}
+    </div>
+  </div>`;
+},
+
+// ── EMPLOYEE HOME ──
+'employee-home-unused':()=>'',
+
+// ── WAREHOUSE ──
+warehouse:()=>`
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bdr);flex-wrap:wrap">
+      <div class="chips" style="margin:0;flex:1">
+        <div class="chip on" onclick="chip(this)">All</div>
+        <div class="chip" onclick="chip(this)">Cameras</div>
+        <div class="chip" onclick="chip(this)">Lenses</div>
+        <div class="chip" onclick="chip(this)">Lighting</div>
+        <div class="chip" onclick="chip(this)">Grip & Support</div>
+        <div class="chip" onclick="chip(this)">Audio</div>
+        <div class="chip" onclick="chip(this)">Accessories</div>
+        <div class="chip" onclick="chip(this)">Props</div>
+        <div class="chip" onclick="chip(this)">Backdrops</div>
+      </div>
+      <div style="display:flex;gap:7px;align-items:center;flex-shrink:0">
+        <div class="tb-search" style="width:170px;font-size:11px">🔍 Search inventory...</div>
+        <button class="btn btn-g btn-sm">⚙ Filter</button>
+        ${role==='owner'||role==='manager'?`<button class="btn btn-r btn-sm" onclick="ntf('Opening add equipment form...')">+ Add Item</button>`:''}
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Item</th><th>Category</th><th>Status</th><th>Total Units</th><th>Available</th><th>On Rent</th><th>Broken</th><th>Location</th><th>Action</th></tr></thead>
+      <tbody>
+        ${wr('📷','ARRI Alexa 35','Camera','Available',5,3,2,0,'Room A-01')}
+        ${wr('📷','Sony FX6','Camera','On Rent',3,0,3,0,'Room A-02')}
+        ${wr('📷','RED Komodo 4K','Camera','Broken',2,0,0,2,'Room B-03')}
+        ${wr('🎥','Blackmagic URSA Mini Pro 12K','Gimbal Camera','Available',4,2,2,0,'Room C-01')}
+        ${wr('🔭','Cooke S7/i 50mm','Lens','Available',6,4,2,0,'Room B-01')}
+        ${wr('💡','Aputure 600d Pro','Lighting','Available',8,6,0,2,'Room C-01')}
+        ${wr('🎙','Sennheiser MKH 416','Audio','Available',10,8,2,0,'Room D-01')}
+      </tbody>
+    </table>
+    <div class="pagination">
+      <div style="font-size:11px;color:var(--t3)">Showing 1 to 7 of 124 items</div>
+      <div class="pag-btns">
+        <button class="btn btn-g btn-xs">‹</button>
+        <button class="btn btn-r btn-xs">1</button>
+        <button class="btn btn-g btn-xs">2</button>
+        <button class="btn btn-g btn-xs">3</button>
+        <button class="btn btn-g btn-xs">…</button>
+        <button class="btn btn-g btn-xs">16</button>
+        <button class="btn btn-g btn-xs">›</button>
+      </div>
+    </div>
+  </div>
+  <div class="card cp" style="margin-top:12px">
+    <div class="st" style="margin-bottom:9px">Status Guide</div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:9px;height:9px;border-radius:50%;background:var(--green)"></div><span style="font-size:12px;color:var(--t2)"><strong>Available</strong> — Ready to use immediately</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:9px;height:9px;border-radius:50%;background:var(--yellow)"></div><span style="font-size:12px;color:var(--t2)"><strong>On Rent</strong> — Currently rented out</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:9px;height:9px;border-radius:50%;background:var(--red)"></div><span style="font-size:12px;color:var(--t2)"><strong>Broken</strong> — Needs repair/replacement</span></div>
+    </div>
+    <p style="font-size:11px;color:var(--t3);margin-top:7px">Note: If some units are available, overall status shows as Available until all units are rented out.</p>
+  </div>`,
+
+// ── SEND REQUEST ──
+'send-req':()=>`
+  <div class="g2" style="gap:14px;align-items:start">
+    <div class="card cp">
+      <div class="fg"><label class="fl">Request Title *</label><input class="fi" placeholder="Need camera for upcoming commercial shoot" value="Need camera for upcoming commercial shoot"></div>
+      <div class="fg"><label class="fl">Purpose *</label><select class="fs"><option>-- Select purpose --</option><option selected>Filming equipment</option><option>Set equipment</option><option>Background / Backdrop</option><option>Props</option></select></div>
+      <div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">Required Date & Time *</label><input class="fi" type="date" value="2025-05-29"></div><div class="fg" style="margin:0"><label class="fl">Time</label><input class="fi" type="time" value="09:00"></div></div>
+      <div class="fg"><label class="fl">Specific Item *</label><input class="fi" placeholder="ARRI Alexa 35 Camera" value="ARRI Alexa 35 Camera"></div>
+      <div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">Item Price ($)</label><input class="fi" type="number" value="450"></div><div class="fg" style="margin:0"><label class="fl">Quantity *</label><input class="fi" type="number" value="1" min="1"></div></div>
+      <div class="fg"><label class="fl">Item Image</label><div style="border:2px dashed var(--bdr2);border-radius:var(--r2);padding:18px;text-align:center;cursor:pointer;color:var(--t3);font-size:12px" onclick="ntf('Select image from device...')">📷 Click to upload item image</div></div>
+      <div class="fg"><label class="fl">Additional Notes</label><textarea class="ft" placeholder="Please deliver to Set A. We need it for the morning shoot.">Please deliver to Set A. We need it for the morning shoot.</textarea></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-r" style="flex:1;justify-content:center" onclick="ntf('✅ Request submitted successfully!')">📤 Submit Request</button>
+        <button class="btn btn-g" onclick="rp('home')">Cancel</button>
+      </div>
+    </div>
+    <div>
+      <div class="card cp" style="margin-bottom:12px">
+        <div class="st" style="margin-bottom:10px">Item Details</div>
+        <div style="text-align:center;font-size:40px;margin-bottom:10px">📷</div>
+        <div style="font-weight:700;font-size:13.5px">ARRI Alexa 35 Camera</div>
+        <div style="font-size:11px;color:var(--t3)">Cinema Camera</div>
+        <div style="color:var(--red);font-weight:800;font-size:15px;margin-top:7px">$450.00 / day</div>
+        <div style="height:1px;background:var(--bdr);margin:11px 0"></div>
+        ${ir('Status','<span class="b bav">Available</span>')}
+        ${ir('Total Units','5')}
+        ${ir('Available','3')}
+        ${ir('On Rent','2')}
+        ${ir('Broken','0')}
+      </div>
+      <div class="card cp">
+        <div class="st" style="margin-bottom:10px">Request Guidelines</div>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px">
+          <div style="display:flex;gap:9px"><div style="font-size:18px;flex-shrink:0">🛡</div><div style="font-size:11.5px;color:var(--t2)">Submit requests at least <strong>24 hours</strong> in advance.</div></div>
+          <div style="display:flex;gap:9px"><div style="font-size:18px;flex-shrink:0">📋</div><div style="font-size:11.5px;color:var(--t2)">Provide accurate details to help us process faster.</div></div>
+          <div style="display:flex;gap:9px"><div style="font-size:18px;flex-shrink:0">🔔</div><div style="font-size:11.5px;color:var(--t2)">You will be notified once your request is reviewed.</div></div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:4px">Need it urgently?</div>
+        <div style="font-size:11px;color:var(--t3);margin-bottom:8px">Contact the manager directly for urgent requests.</div>
+        <button class="btn btn-g btn-fw" onclick="ntf('Contacting manager...')">📞 Contact Manager</button>
+      </div>
+    </div>
+  </div>`,
+
+// ── REQUESTS (Owner/Manager) ──
+requests:()=>`
+  <div class="tabs" id="rtabs">
+    <button class="tab on" onclick="sw('rtabs',this);g('rtc').innerHTML=invReqs()">📦 Inventory Requests</button>
+    <button class="tab" onclick="sw('rtabs',this);g('rtc').innerHTML=perReqs()">👥 Personnel Requests</button>
+  </div>
+  <div id="rtc">${invReqs()}</div>`,
+
+// ── REQUEST HISTORY ──
+history:()=>`
+  <div class="qa-grid" style="margin-bottom:14px">
+    ${qa('📦','Go to Inventory','Browse all items',"rp('warehouse')")}
+    ${qa('🚚','Call Logistics','Deliver to set',"ntf('Calling logistics...')")}
+    ${qa('🔧','Tech Support','Get assistance',"ntf('Connecting to tech support...')")}
+    ${qa('📋','My Requests','Review history',"")}
+    ${qa('🚨','Urgent Request','Request now',"urgentReq()")}
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:11px 16px;border-bottom:1px solid var(--bdr);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="chips" style="margin:0">
+        <div class="chip on" onclick="chip(this)">All Requests</div>
+        <div class="chip" onclick="chip(this)">Inventory Requests</div>
+        <div class="chip" onclick="chip(this)">Personnel Requests</div>
+      </div>
+      <div style="display:flex;gap:7px;margin-left:auto;align-items:center;flex-wrap:wrap">
+        <input class="fi" type="date" style="width:130px;padding:5px 8px;font-size:11px" value="2025-05-01">
+        <select class="fs" style="width:100px;padding:5px 8px;font-size:11px"><option>All Status</option><option>Approved</option><option>Pending</option><option>Rejected</option></select>
+        <select class="fs" style="width:100px;padding:5px 8px;font-size:11px"><option>All Results</option><option>Approved</option><option>Rejected</option></select>
+        <button class="btn btn-g btn-xs" onclick="ntf('Filters cleared')">Clear Filters</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Request ID</th><th>Type</th><th>Title</th><th>Requested On</th><th>Status</th><th>Result</th><th>Action</th></tr></thead>
+      <tbody>
+        ${hr('#INV-0523','Inventory','ARRI Alexa 35 Camera','May 23, 2025','Approved','Approved')}
+        ${hr('#INV-0522','Inventory','Aputure 600d Pro Lighting','May 22, 2025','Pending','Pending')}
+        ${hr('#PER-0521','Personnel','Nominate John Doe as PA','May 22, 2025','Reviewed','Approved')}
+        ${hr('#INV-0520','Inventory','Canon CN-E 24mm Lens','May 21, 2025','Reviewed','Rejected')}
+        ${hr('#INV-0519','Inventory','Cooke S7/i 50mm Lens','May 20, 2025','Reviewed','Approved')}
+        ${hr('#PER-0518','Personnel','Self-nomination for Editor','May 20, 2025','Pending','Pending')}
+      </tbody>
+    </table>
+    <div class="pagination">
+      <div style="font-size:11px;color:var(--t3)">Showing 1 to 6 of 24 requests</div>
+      <div class="pag-btns">
+        <button class="btn btn-g btn-xs">‹</button>
+        <button class="btn btn-r btn-xs">1</button>
+        <button class="btn btn-g btn-xs">2</button>
+        <button class="btn btn-g btn-xs">3</button>
+        <button class="btn btn-g btn-xs">…</button>
+        <button class="btn btn-g btn-xs">4</button>
+        <button class="btn btn-g btn-xs">›</button>
+      </div>
+    </div>
+  </div>`,
+
+// ── CREATE REQUEST (Manager) ──
+'create-req':()=>`
+  <div class="tabs" id="crtabs">
+    <button class="tab on" onclick="sw('crtabs',this);g('crc').innerHTML=crInv()">📦 Inventory Request</button>
+    <button class="tab" onclick="sw('crtabs',this);g('crc').innerHTML=crPer()">👥 Personnel Request</button>
+  </div>
+  <div id="crc">${crInv()}</div>`,
+
+// ── MY REQUESTS ──
+'my-reqs':()=>`
+  <div class="tabs" id="mrtabs">
+    <button class="tab on" onclick="sw('mrtabs',this);g('mrc').innerHTML=invReqs(false)">📦 Inventory</button>
+    <button class="tab" onclick="sw('mrtabs',this);g('mrc').innerHTML=perReqs(false)">👥 Personnel</button>
+  </div>
+  <div id="mrc">${invReqs(false)}</div>`,
+
+// ── PROFILE ──
+profile:()=>{
+  const c=RC[role]||RC.employee;
+  return `
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
+    <div class="pcover"><div class="pava">${c.ava}</div></div>
+    <div style="padding:46px 22px 18px;display:flex;align-items:flex-start;justify-content:space-between">
+      <div>
+        <div style="font-size:19px;font-weight:800">${c.name}</div>
+        <div style="font-size:12px;color:var(--red);font-weight:600;margin-top:2px">${c.role} · ILM Studio</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:3px">📧 ${c.name.toLowerCase().replace(' ','.')}@ilmstudio.com</div>
+        <div style="font-size:11px;color:var(--t3)">📞 +84 912 345 678</div>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="ntf('Edit mode enabled')">✏ Edit Profile</button>
+    </div>
+    <div style="padding:0 22px 18px;font-size:12px;color:var(--t2);line-height:1.6">Camera operator with 6+ years of experience in film and television production. Skilled in operating complex camera systems and delivering high-quality visual storytelling.</div>
+  </div>
+  <div class="g2" style="gap:14px">
+    <div class="card cp">
+      <div class="st" style="margin-bottom:12px">Biography</div>
+      ${ir('Birth Date','March 15, 1990')}
+      ${ir('Education','Bachelor of Fine Arts in Film Production — NYU Tisch')}
+      ${ir('Position',c.role)}
+      ${ir('Department','Production')}
+      ${ir('Current Residence','Los Angeles, CA (optional)')}
+      ${ir('Work Experience','6+ years in film and TV production')}
+      <div style="margin-top:10px">${ir('Employee ID','<span style="font-family:monospace;font-weight:700;color:var(--red)">EMP-2024-0156</span>')}</div>
+    </div>
+    <div class="card cp">
+      <div class="st" style="margin-bottom:10px">System Permissions</div>
+      ${perm('View Inventory',true)}
+      ${perm('Request Inventory',true)}
+      ${perm('View Reports',true)}
+      ${perm('Request Personnel Change',role==='owner'||role==='manager')}
+      ${perm('Manage Inventory',role==='owner'||role==='manager')}
+      ${perm('Approve Requests',role==='owner')}
+      <div style="height:1px;background:var(--bdr);margin:12px 0"></div>
+      <div class="st" style="margin-bottom:9px">Change Password</div>
+      <div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" placeholder="Enter current password"></div>
+      <div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">New Password</label><input class="fi" type="password" placeholder="New password"></div><div class="fg" style="margin:0"><label class="fl">Confirm</label><input class="fi" type="password" placeholder="Confirm new password"></div></div>
+      <button class="btn btn-r btn-sm" style="margin-top:4px" onclick="ntf('Password updated successfully!')">Update Password</button>
+    </div>
+  </div>`;
+},
+
+// ── HELP ──
+help:()=>`
+  <div class="g2" style="gap:14px">
+    <div class="card cp">
+      <div class="st" style="margin-bottom:10px">Contact Support</div>
+      ${li('📧','Email Support','support@ilmstudio.com',null,null)}
+      ${li('📞','Phone Support','+1 (555) 000-0001 · 24/7',null,null)}
+      ${li('💬','Live Chat','Available 8AM–10PM',null,null)}
+    </div>
+    <div class="card cp">
+      <div class="st" style="margin-bottom:10px">Quick Guides</div>
+      <div class="li" style="cursor:pointer" onclick="ntf('Opening guide...')"><div class="li-info"><div class="li-n">How to submit an inventory request</div></div><div>›</div></div>
+      <div class="li" style="cursor:pointer" onclick="ntf('Opening guide...')"><div class="li-info"><div class="li-n">Understanding item statuses</div></div><div>›</div></div>
+      <div class="li" style="cursor:pointer;border-bottom:none" onclick="ntf('Opening guide...')"><div class="li-info"><div class="li-n">Personnel proposal workflow</div></div><div>›</div></div>
+    </div>
+  </div>`,
+
+// stubs
+equipment:()=>P.warehouse(),
+inventory:()=>P.warehouse(),
+mstudios:()=>guestStudiosHTML(),
+bookings:()=>`<div class="card cp"><div class="st" style="margin-bottom:12px">Upcoming Bookings</div>${['Commercial Shoot — Studio A · May 24','Music Video — Studio B · May 24','Film Production — Outdoor Set · May 25','Photo Shoot — Studio C · May 25'].map((b,i)=>`<div class="bk"><div class="bk-thumb">🎬</div><div class="li-info"><div class="li-n">${b.split('—')[0].trim()}</div><div class="li-s">${b.split('—')[1].trim()}</div></div><span class="b ${i===2?'bpd':'bav'}">${i===2?'Pending':'Confirmed'}</span></div>`).join('')}</div>`,
+personnel:()=>`<div class="card cp"><div class="st" style="margin-bottom:12px">Personnel Directory</div>${['Alex Johnson — Camera Operator','Sarah Brown — Lighting Tech','John Doe — PA','David Park — Head of Technology','Laura Chen — CFO'].map(p=>`<div class="li"><div class="li-ico">👤</div><div class="li-info"><div class="li-n">${p.split('—')[0].trim()}</div><div class="li-s">${p.split('—')[1].trim()}</div></div><span class="b bav">Active</span></div>`).join('')}</div>`,
+reports:()=>`<div class="card cp"><div class="st" style="margin-bottom:12px">Equipment Utilization</div>${mbar('Equipment','78%',78)}${mbar('Space Occupancy','62%',62)}${mbar('On-time Returns','95%',95)}${mbar('Avg Booking Days','4.2d',70)}</div>`,
+settings:()=>`<div class="card cp"><div class="st" style="margin-bottom:12px">System Settings</div><div class="fg"><label class="fl">System Name</label><input class="fi" value="FMS — ILM Studio"></div><div class="fg"><label class="fl">Timezone</label><select class="fs"><option>UTC-8 Los Angeles</option><option>UTC+0 London</option><option>UTC+7 Ho Chi Minh City</option></select></div><button class="btn btn-r btn-sm" onclick="ntf('Settings saved!')">Save Settings</button></div>`,
+'404':()=>`<div style="text-align:center;padding:60px 20px"><div style="font-size:44px;margin-bottom:14px">🚧</div><div style="font-size:16px;font-weight:700">Page Under Development</div><p style="color:var(--t3);margin-top:7px;font-size:12px">This section is coming soon.</p></div>`
+};
+
+// ── MANAGER HOME ──
+function mgrHome(){return `
+  <div class="stats-row g4">
+    ${sc('📦','ico-br','1,248','Total Equipment','+24 this month','')}
+    ${sc('📅','ico-r','32','Active Bookings','+8 today','')}
+    ${sc('🏢','ico-b','12','Studio Spaces','4 available','')}
+    ${sc('👥','ico-g','156','Total Personnel','+5 this month','')}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 280px;gap:14px">
+    <div>
+      <div class="card cp" style="margin-bottom:12px">
+        <div class="sh"><div class="st">Overview</div><select class="fs" style="width:auto;padding:4px 8px;font-size:11px"><option>This Week</option><option>This Month</option></select></div>
+        ${mbar('Equipment','78%',78)}
+        ${mbar('Space Occupancy','62%',62)}
+        ${mbar('On-time Returns','95%',95)}
+      </div>
+      <div class="card cp">
+        <div class="sh"><div class="st">Inventory Alerts</div><div class="va">View all</div></div>
+        <div class="li"><div class="li-ico" style="background:#fce8e6">🔴</div><div class="li-info"><div class="li-n">Low Stock</div><div class="li-s">ARRI Alexa 35 running low (2 left)</div></div><div style="font-size:10px;color:var(--t3)">2h ago ›</div></div>
+        <div class="li"><div class="li-ico" style="background:#fef3e0">⚠️</div><div class="li-info"><div class="li-n">Maintenance Due</div><div class="li-s">5 equipment items require maintenance</div></div><div style="font-size:10px;color:var(--t3)">4h ago ›</div></div>
+        <div class="li" style="border-bottom:none"><div class="li-ico" style="background:#fce8e6">🔴</div><div class="li-info"><div class="li-n">Overdue Return</div><div class="li-s">3 items are overdue for return</div></div><div style="font-size:10px;color:var(--t3)">6h ago ›</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card cp" style="margin-bottom:12px">
+        <div class="sh"><div class="st">Upcoming Bookings</div><div class="va">View all</div></div>
+        ${bk('Commercial Shoot','Studio A','May 24, 2025','08:00 AM – 06:00 PM','ap')}
+        ${bk('Music Video','Studio B','May 24, 2025','10:00 AM – 08:00 PM','ap')}
+        ${bk('Film Production','Outdoor Set','May 25, 2025','07:00 AM – 07:00 PM','pd')}
+        ${bk('Photo Shoot','Studio C','May 25, 2025','09:00 AM – 05:00 PM','ap')}
+      </div>
+      <div class="card cp">
+        <div class="sh"><div class="st">Recent Activity</div><div class="va">View all</div></div>
+        <div class="li"><div class="li-ico">👤</div><div class="li-info"><div class="li-n">Mike Johnson</div><div class="li-s">Checked out ARRI Alexa 35</div></div><div style="font-size:10px;color:var(--t3)">09:15 AM</div></div>
+        <div class="li"><div class="li-ico">👤</div><div class="li-info"><div class="li-n">Sarah Williams</div><div class="li-s">Booked Studio A</div></div><div style="font-size:10px;color:var(--t3)">08:45 AM</div></div>
+        <div class="li" style="border-bottom:none"><div class="li-ico">👤</div><div class="li-info"><div class="li-n">David Brown</div><div class="li-s">Returned Cooke S7/i Set</div></div><div style="font-size:10px;color:var(--t3)">07:30 AM</div></div>
+      </div>
+    </div>
+    <div class="card cp">
+      <div class="sh"><div class="st">Create Request</div><span class="b bnw" style="font-size:9px">New</span></div>
+      <div class="fg"><label class="fl">Request Type</label><select class="fs"><option>Personnel Change</option><option>Inventory Request</option></select></div>
+      <div style="font-size:11.5px;font-weight:600;color:var(--t2);margin-bottom:8px">Change Type</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px">
+        ${chType('👥','Add Personnel',true)}
+        ${chType('➖','Remove Personnel',false)}
+        ${chType('📋','Update Role',false)}
+      </div>
+      <div class="fg"><label class="fl">Personnel</label><select class="fs"><option>Search personnel...</option><option>Alex Johnson</option><option>Sarah Brown</option></select></div>
+      <div class="fg"><label class="fl">New Role / Position</label><select class="fs"><option>Select new role...</option><option>Senior Camera Op</option><option>Lead Technician</option></select></div>
+      <div class="fg"><label class="fl">Reason / Description</label><textarea class="ft" style="min-height:60px" placeholder="Enter reason for the request..."></textarea></div>
+      <button class="btn btn-r btn-fw" onclick="ntf('✅ Request submitted successfully!')">📤 Submit Request</button>
+      <div style="border-top:1px solid var(--bdr);margin-top:14px;padding-top:10px">
+        <div class="sh"><div class="st" style="font-size:12px">Quick Actions</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+          ${qa('📅','New Booking','',"",'','small')}
+          ${qa('📦','Add Equipment','',"",'','small')}
+          ${qa('👥','Add Personnel','',"",'','small')}
+          ${qa('📊','View Reports','',"",'','small')}
+          ${qa('✅','Inventory Check','',"",'','small')}
+          ${qa('🏢','Studio Schedule','',"",'','small')}
+        </div>
+      </div>
+    </div>
+  </div>`;}
+
+// ── EMPLOYEE HOME ──
+function empHome(){return `
+  <div class="stats-row g4">
+    ${sc('📦','ico-b','1,248','Total Inventory','Items','')}
+    ${sc('✅','ico-g','892','Available','Items','')}
+    ${sc('🔄','ico-y','256','On Loan','Items','')}
+    ${sc('⚠️','ico-r','100','Low Stock','Items','')}
+  </div>
+  <div class="g2" style="gap:14px">
+    <div class="card cp">
+      <div class="sh"><div class="st">Recently Added Inventory</div><div class="va" onclick="rp('warehouse')">View all</div></div>
+      ${li('📷','ARRI Alexa 35','Camera · May 23, 2025','bnw','New')}
+      ${li('🔭','Cooke S7/i 50mm','Lens · May 23, 2025','bnw','New')}
+      ${li('💡','Aputure 600d Pro','Lighting · May 22, 2025','bnw','New')}
+      ${li('🎥','DJI Ronin 4D','Gimbal Camera · May 22, 2025','bnw','New')}
+    </div>
+    <div class="card cp">
+      <div class="sh"><div class="st">Recent Requests</div><div class="va" onclick="rp('my-reqs')">View all</div></div>
+      ${rli('ARRI Alexa 35','#REQ-0523 · May 23, 2025','','ap')}
+      ${rli('Aputure 600d Pro Lighting','#REQ-0522 · May 22, 2025','','pd')}
+      ${rli('Sony FX6','#REQ-0521 · May 22, 2025','','ap')}
+      ${rli('Canon CN-E 24mm Lens','#REQ-0520 · May 21, 2025','','pd')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px;background:linear-gradient(135deg,var(--sb2),#6b1a10);border:none;padding:18px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:15px;font-weight:800;color:#fff">Need something?</div><div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:4px">Send a request to management and get the equipment you need for your project.</div></div>
+      <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3);flex-shrink:0" onclick="rp('send-req')">+ Send Request</button>
+    </div>
+  </div>
+  <div class="card cp" style="margin-top:12px">
+    <div class="st" style="margin-bottom:10px">Quick Actions</div>
+    <div class="qa-grid">
+      ${qa('📦','Go to Inventory','Browse all items',"rp('warehouse')")}
+      ${qa('🚚','Call Logistics','Deliver to set',"ntf('Calling logistics...')")}
+      ${qa('🔧','Tech Support','Get assistance',"ntf('Connecting...')")}
+      ${qa('📋','My Requests','Review history',"rp('my-reqs')")}
+      ${qa('🚨','Urgent Request','Request now',"urgentReq()")}
+    </div>
+  </div>`;}
+
+// ── GUEST ──
+function gpInit(){gp('catalog')}
+function gp(pid){
+  ['catalog','studios','projects','team'].forEach(id=>{const el=g('gl-'+id);if(el){el.classList.remove('on')}});
+  const el=g('gl-'+pid);if(el)el.classList.add('on');
+  const fn={catalog:guestCatalog,studios:guestStudiosHTML,projects:guestProjects,team:guestTeam};
+  g('gc').innerHTML=(fn[pid]||guestCatalog)();
+}
+function guestCatalog(){return `
+  <div class="hero">
+    <div class="hero-l">
+      <h1 style="font-size:24px;font-weight:800;color:#fff;line-height:1.25">Premium Gear.<br>Professional Spaces.<br>Built for Your Vision.</h1>
+      <p style="font-size:12px;color:rgba(255,255,255,.65);margin-top:8px">Rent the best equipment and studio spaces from ILM Studio.</p>
+      <div style="display:flex;gap:9px;margin-top:16px">
+        <button class="btn btn-r" style="font-size:12px">🎭 Explore Equipment</button>
+        <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.25);font-size:12px" onclick="gp('studios')">📅 Browse Studios</button>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="hero-feat">⭐ <div><div style="font-weight:700;font-size:11.5px">Top Quality</div><div style="font-size:10px;opacity:.65">Industry-standard equipment</div></div></div>
+      <div class="hero-feat">📅 <div><div style="font-weight:700;font-size:11.5px">Flexible Rental</div><div style="font-size:10px;opacity:.65">Hourly, daily, or weekly options</div></div></div>
+      <div class="hero-feat">🕐 <div><div style="font-weight:700;font-size:11.5px">Support 24/7</div><div style="font-size:10px;opacity:.65">Our team is here to help</div></div></div>
+    </div>
+  </div>
+  <div class="sh" style="margin-bottom:10px"><div class="st">Popular Equipment</div><div class="va">View all equipment →</div></div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:20px">
+    ${eq('📷','ARRI Alexa 35','Cinema Camera','$450')}
+    ${eq('🔭','Cooke S7/i Set','Prime Lens Set','$300')}
+    ${eq('💡','Aputure 600d Pro','LED Light','$120')}
+    ${eq('🎥','DJI Ronin 4D','Gimbal Camera','$350')}
+    ${eq('📐','Manfrotto Tripod','Grip & Support','$40')}
+    ${eq('🎙','Sennheiser MKH 416','Audio Equipment','$80')}
+  </div>
+  <div class="sh" style="margin-bottom:10px"><div class="st">Featured Studios & Spaces</div><div class="va">View all studios →</div></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:20px">
+    ${gst('🎬','Stage A','1500 m² · Soundproof','$2,500')}
+    ${gst('💚','Green Screen','600 m² · Full Lighting','$1,200')}
+    ${gst('📺','Stage B','800 m² · Cyclorama','$1,800')}
+    ${gst('🏢','Production Office','150 m² · Private','$500')}
+    ${gst('🌿','Outdoor Lot','2000 m² · Open Space','$1,000')}
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--bdr)">
+    ${ff('📅','Easy Booking','Book online in just a few clicks.')}
+    ${ff('🛡','Secure Payment','Safe & secure payments.')}
+    ${ff('✏','Flexible Cancellation','Cancel or reschedule easily.')}
+    ${ff('🎧','Customer Support',"We're here to help 24/7.")}
+  </div>`;}
+
+function guestStudiosHTML(){return `
+  <div class="sh"><div style="font-size:18px;font-weight:800">Studio Spaces & Filming Locations</div></div>
+  <div class="g2" style="gap:12px;margin-bottom:16px">
+    ${stCard('🎬','Stage A — Main Stage','1,500 m² soundproof stage, full cyclorama, ideal for large productions.','$2,500/day','Available')}
+    ${stCard('💚','Green Screen Studio','600 m² with full green screen and optimized lighting grid for VFX work.','$1,200/day','Booked')}
+    ${stCard('📺','Stage B','800 m² cyclorama with makeup rooms, perfect for broadcast and film.','$1,800/day','Available')}
+    ${stCard('🏢','Production Office','150 m² private office space for production teams and pre-production.','$500/day','Available')}
+    ${stCard('🌿','Outdoor Lot','2,000 m² open space with parking and natural backdrops.','$1,000/day','Available')}
+    ${stCard('🎭','Black Box','500 m² fully blacked-out studio for experimental and creative productions.','$800/day','Available')}
+  </div>`;}
+
+function guestProjects(){return `
+  <div class="sh"><div style="font-size:18px;font-weight:800">Featured Projects</div></div>
+  <div class="g3" style="gap:12px">
+    ${pj('🎬','Neon Horizon','Feature Film · 2024','Dir. James Carter · Box office: $12M')}
+    ${pj('📺','The Quiet Hours','Web Drama · 2024','Netflix Original · 50M+ views')}
+    ${pj('🎭','Echoes of Light','Short Film · 2023','Best Short — LA Film Festival 2023')}
+    ${pj('📸','UrbanPulse Campaign','Commercial · 2024','3 Clio Award nominations')}
+    ${pj('🌟','Between Worlds','Feature Film · 2023','ASEAN Film Awards nominee')}
+    ${pj('🎵','Artist MV Series','Music Video · 2024','300M+ YouTube views combined')}
+  </div>`;}
+
+function guestTeam(){return `
+  <div class="sh"><div style="font-size:18px;font-weight:800">About ILM Studio — Founding Team</div></div>
+  <div class="g3" style="gap:12px">
+    ${tm('🎬','Thomas Anderson','CEO & Founder','15 years in film production')}
+    ${tm('📽','Michael Kane','Creative Director','Award-winning film director')}
+    ${tm('💼','Laura Chen','CFO','Entertainment finance specialist')}
+    ${tm('🔧','David Park','Head of Technology','Senior cinema equipment engineer')}
+    ${tm('🎨','Sophie Martin','Art Director','Visual lead on 12 feature films')}
+    ${tm('📊','Robert Silva','COO','Operations & systems development')}
+  </div>`;}
+
+// ── COMPONENT HELPERS ──
+function sc(ico,cls,num,lbl,sub,tag){return`<div class="stat-c"><div class="stat-ico ${cls}">${ico}</div><div><div class="stat-num">${num}</div><div class="stat-lbl">${lbl}</div>${sub?`<div class="stat-tag" style="color:var(--t3)">${sub}</div>`:''}</div></div>`;}
+function li(ico,name,sub,bc,badge){return`<div class="li"><div class="li-ico">${ico}</div><div class="li-info"><div class="li-n">${name}</div><div class="li-s">${sub}</div></div>${badge?`<span class="b ${bc}">${badge}</span>`:''}</div>`;}
+function rli(name,meta,date,st){const bc={ap:'bav',pd:'bpd',rj:'brj'}[st]||'bgy';const sl={ap:'Approved',pd:'Pending',rj:'Rejected'}[st]||st;return`<div class="li" style="cursor:pointer" onclick="detailInv()"><div class="li-info"><div class="li-n">${name}</div><div class="li-s">${meta}</div></div>${date?`<div style="font-size:11px;color:var(--t3)">${date}</div>`:''}<span class="b ${bc}">${sl}</span></div>`;}
+function qa(ico,lbl,sub,action,cls='',size=''){return`<div class="qa${cls?' '+cls:''}" onclick="${action||''}"><div class="qa-ico">${ico}</div><div class="qa-l">${lbl}</div>${sub?`<div class="qa-s">${sub}</div>`:''}</div>`;}
+function wr(ico,name,cat,st,tot,av,rent,brok,loc){const bc={Available:'bav','On Rent':'bon',Broken:'bbr'}[st]||'bgy';return`<tr><td><div class="tbl-item"><div class="tbl-th">${ico}</div><div><div style="font-weight:700">${name}</div><div style="font-size:10px;color:var(--t3)">${cat}</div></div></div></td><td>${cat}</td><td><span class="b ${bc}">${st}</span></td><td>${tot}</td><td>${av}</td><td>${rent}</td><td>${brok}</td><td style="font-size:11px">${loc}</td><td><button class="btn btn-g btn-xs" onclick="detailWH('${name}')">View ›</button></td></tr>`;}
+function hr(id,type,title,date,st,res){const sb={Approved:'bav',Pending:'bpd',Rejected:'brj',Reviewed:'bbl'}[st]||'bgy';const rb={Approved:'bav',Pending:'bpd',Rejected:'brj'}[res]||'bgy';return`<tr><td><span style="font-family:monospace;font-size:10px;color:var(--red);font-weight:700">${id}</span></td><td><span class="b ${type==='Inventory'?'bbl':'bon'}">${type}</span></td><td style="max-width:170px;font-size:12px">${title}</td><td style="font-size:11px">${date}</td><td><span class="b ${sb}">${st}</span></td><td><span class="b ${rb}">${res}</span></td><td><button class="btn btn-g btn-xs" onclick="${type==='Personnel'?'detailPer()':'detailInv()'}">View ›</button></td></tr>`;}
+function bk(name,loc,date,time,st){return`<div class="bk"><div class="bk-thumb">🎬</div><div class="li-info"><div class="li-n">${name}</div><div class="li-s">${loc} · ${date} · ${time}</div></div><span class="b ${st==='ap'?'bav':'bpd'}">${st==='ap'?'Confirmed':'Pending'}</span></div>`;}
+function mbar(lbl,val,pct){return`<div class="mbar"><div class="mbl">${lbl}</div><div class="mbbg"><div class="mbfill" style="width:${pct}%"></div></div><div class="mbv" style="color:var(--red)">${val}</div></div>`;}
+function ir(k,v){return`<div class="ir"><div class="ik">${k}</div><div class="iv">${v}</div></div>`;}
+function perm(lbl,has){return`<div class="perm"><span style="color:var(--t2)">${lbl}</span><span class="b ${has?'bav':'bgy'}">${has?'✓ Enabled':'✗ Disabled'}</span></div>`;}
+function eq(ico,name,cat,price){return`<div class="eq-card"><div class="eq-thumb">${ico}</div><div class="eq-body"><div class="eq-cat">${cat}</div><div class="eq-name">${name}</div><div class="eq-price">${price} / day</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px"><span class="b bav">Available</span></div><button class="btn btn-o btn-sm" style="width:100%;justify-content:center;margin-top:7px" onclick="ntf('Added to booking: ${name}')">Book</button></div></div>`;}
+function gst(ico,name,desc,price){return`<div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="ntf('Opening studio details...')"><div style="height:90px;background:var(--sb);display:flex;align-items:center;justify-content:center;font-size:34px">${ico}</div><div style="padding:10px"><div style="font-weight:700;font-size:12px">${name}</div><div style="font-size:10px;color:var(--t3);margin-top:2px">${desc}</div><div style="color:var(--red);font-weight:800;font-size:12px;margin-top:5px">${price}/day</div><button class="btn btn-o btn-sm btn-fw" style="margin-top:7px" onclick="ntf('Opening studio details...')">View Details</button></div></div>`;}
+function stCard(ico,name,desc,price,avail){const ok=avail==='Available';return`<div class="card" style="display:flex;gap:13px;padding:15px"><div style="width:75px;height:70px;background:${ok?'#e6f7ee':'#fce8e6'};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0">${ico}</div><div style="flex:1"><div style="display:flex;align-items:flex-start;justify-content:space-between"><div style="font-weight:700;font-size:13px">${name}</div><span class="b ${ok?'bav':'bpd'}">${avail}</span></div><div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.5">${desc}</div><div style="color:var(--red);font-weight:800;font-size:13px;margin-top:7px">${price}</div><button class="btn ${ok?'btn-r':'btn-g'} btn-sm" style="margin-top:7px" onclick="ntf('${ok?'Booking studio...':'Studio not available'}')">${ok?'Book Studio':'Unavailable'}</button></div></div>`;}
+function pj(ico,name,type,desc){return`<div class="card cp"><div style="display:flex;gap:11px"><div style="font-size:34px;flex-shrink:0">${ico}</div><div><div style="font-weight:700;font-size:13px">${name}</div><div style="font-size:11px;color:var(--red);font-weight:600;margin-top:2px">${type}</div><div style="font-size:11px;color:var(--t3);margin-top:5px">${desc}</div></div></div></div>`;}
+function tm(ico,name,rol,desc){return`<div class="card cp" style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--sb),var(--red3));margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:26px">${ico}</div><div style="font-weight:700;font-size:13px">${name}</div><div style="font-size:11px;color:var(--red);font-weight:600;margin-top:3px">${rol}</div><div style="font-size:10.5px;color:var(--t3);margin-top:5px;line-height:1.4">${desc}</div></div>`;}
+function ff(ico,title,desc){return`<div style="text-align:center"><div style="font-size:20px;margin-bottom:5px">${ico}</div><div style="font-size:12px;font-weight:700">${title}</div><div style="font-size:11px;color:var(--t3);margin-top:3px">${desc}</div></div>`;}
+function chType(ico,lbl,on){return`<div style="border:1.5px solid ${on?'var(--red)':'var(--bdr)'};border-radius:7px;padding:9px 6px;text-align:center;cursor:pointer;background:${on?'#fce8e6':'#fff'}" onclick="ntf('Selected: ${lbl}')"><div style="font-size:18px">${ico}</div><div style="font-size:10px;font-weight:700;color:${on?'var(--red)':'var(--t3)'};margin-top:4px">${lbl}</div></div>`;}
+
+// ── INVITE + REQUESTS ──
+function invReqs(canAct=true){
+  const items=[['ARRI Alexa 35 Camera','#INV-0523','Alex Johnson','May 23, 2025','pd'],['Aputure 600d Pro Lighting','#INV-0522','Sarah Brown','May 22, 2025','pd'],['Canon CN-E 24mm Lens','#INV-0520','Paul Clark','May 21, 2025','ap']];
+  return items.map(([t,id,by,date,st])=>`
+    <div class="rc ${st}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div><div class="rc-id">${id}</div><div class="rc-t">${t}</div><div class="rc-m"><span>📅 ${date}</span><span>👤 ${by}</span><span>📦 Inventory</span></div></div>
+        <span class="b ${st==='pd'?'bpd':'bav'}">${st==='pd'?'Pending Approval':'Approved'}</span>
+      </div>
+      ${canAct&&st==='pd'?`<div class="rc-acts"><button class="btn btn-gr btn-sm" onclick="approveCard(this,'${t}')">✓ Approve</button><button class="btn btn-o btn-sm" onclick="rejectModal('${t}')">✕ Reject</button><button class="btn btn-g btn-sm" onclick="detailInv()">👁 Details</button></div>`:`<div class="rc-acts"><button class="btn btn-g btn-sm" onclick="detailInv()">👁 View Details</button></div>`}
+    </div>`).join('');}
+
+function perReqs(canAct=true){
+  return `<div class="rc pd">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div><div class="rc-id">#PER-0521</div><div class="rc-t">Nominate John Doe as Production Assistant</div><div class="rc-m"><span>📅 May 22, 2025</span><span>👤 Alex Johnson</span><span>👥 Personnel</span></div></div>
+      <span class="b bpd">Pending Approval</span>
+    </div>
+    ${canAct?`<div class="rc-acts"><button class="btn btn-gr btn-sm" onclick="ntf('✅ Personnel proposal approved!')">✓ Accept Proposal</button><button class="btn btn-o btn-sm" onclick="rejectModal('#PER-0521')">✕ Reject</button><button class="btn btn-g btn-sm" onclick="detailPer()">👁 Details</button></div>`:`<div class="rc-acts"><button class="btn btn-g btn-sm" onclick="detailPer()">👁 View Details</button></div>`}
+  </div>
+  <div class="rc ap">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div><div class="rc-id">#PER-0518</div><div class="rc-t">Self-nomination for Editor role</div><div class="rc-m"><span>📅 May 20, 2025</span><span>👤 David Park</span><span>👥 Personnel</span></div></div>
+      <span class="b bav">Approved</span>
+    </div>
+    <div class="rc-acts"><button class="btn btn-g btn-sm" onclick="detailPer()">👁 View Details</button></div>
+  </div>`;}
+
+function crInv(){return`<div class="card cp"><div class="fg"><label class="fl">Request Title *</label><input class="fi" placeholder="e.g. Need camera for upcoming shoot"></div><div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">Purpose *</label><select class="fs"><option>Filming equipment</option><option>Set equipment</option><option>Background / Backdrop</option><option>Props</option></select></div><div class="fg" style="margin:0"><label class="fl">Item Name *</label><input class="fi" placeholder="Specific item name"></div></div><div class="form-row g2" style="margin-top:0"><div class="fg" style="margin:0"><label class="fl">Required Date *</label><input class="fi" type="date"></div><div class="fg" style="margin:0"><label class="fl">Quantity *</label><input class="fi" type="number" value="1" min="1"></div></div><div class="form-row g2" style="margin-top:0"><div class="fg" style="margin:0"><label class="fl">Item Price ($)</label><input class="fi" type="number" placeholder="0"></div><div class="fg" style="margin:0"><label class="fl">Upload Image</label><input class="fi" type="file" style="padding:5px"></div></div><div class="fg"><label class="fl">Additional Notes</label><textarea class="ft" placeholder="Any additional details..."></textarea></div><button class="btn btn-r btn-fw" onclick="ntf('✅ Inventory request submitted!')">📤 Submit Request</button></div>`;}
+function crPer(){return`<div class="card cp"><div class="form-row g2"><div class="fg" style="margin:0"><label class="fl">Proposer Name *</label><input class="fi" value="${(RC[role]||RC.employee).name}"></div><div class="fg" style="margin:0"><label class="fl">Proposal Type *</label><select class="fs"><option>Self-nomination</option><option>Nominate another person</option></select></div></div><div class="form-row g2" style="margin-top:0"><div class="fg" style="margin:0"><label class="fl">Nominee Name *</label><input class="fi" placeholder="Full name of nominee"></div><div class="fg" style="margin:0"><label class="fl">Current Position</label><input class="fi" placeholder="Current job title"></div></div><div class="fg"><label class="fl">Reason for Proposal *</label><textarea class="ft" rows="4" placeholder="Provide detailed reasons and supporting evidence..."></textarea></div><button class="btn btn-r btn-fw" onclick="ntf('✅ Personnel proposal submitted!')">📤 Submit Proposal</button></div>`;}
+
+function approveCard(btn,title){
+  const card=btn.closest('.rc');
+  card.classList.remove('pd');card.classList.add('ap');
+  card.querySelector('.b').className='b bav';card.querySelector('.b').textContent='Approved';
+  card.querySelector('.rc-acts').innerHTML=`<button class="btn btn-g btn-sm" onclick="detailInv()">👁 View Details</button>`;
+  ntf('✅ Approved: '+title);
+}
+function rejectModal(id){
+  sm('Reject Request',`<p style="font-size:12px;color:var(--t3);margin-bottom:12px">Request: <strong>${id}</strong></p><div class="fg"><label class="fl">Rejection Reason *</label><textarea class="ft" id="rr" placeholder="The nominated person does not meet the minimum experience requirements for this position." rows="4"></textarea></div><p style="font-size:10.5px;color:var(--t3);margin-top:4px">This feedback will be shared with the proposer.</p>`,
+  `<button class="btn btn-g" onclick="cm()">Cancel</button><button class="btn btn-r" onclick="ntf('❌ Rejection submitted.');cm()">Submit Rejection</button>`);
+}
+function detailInv(){
+  sm('Inventory Request Details',`
+    <div class="g2" style="gap:12px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">REQUEST INFORMATION</div>
+        ${ir('Request ID','<span style="font-family:monospace;color:var(--red);font-weight:700">#INV-0523</span>')}
+        ${ir('Status','<span class="b bav">Approved</span>')}
+        ${ir('Request Title','Need camera for upcoming commercial shoot')}
+        ${ir('Purpose','Filming equipment')}
+        ${ir('Requested By','<strong>Alex Johnson</strong>')}
+        ${ir('Required Date','May 28, 2025 at 09:00 AM')}
+        ${ir('Delivery Location','Set A')}
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">ITEM INFORMATION</div>
+        <div style="text-align:center;font-size:36px;margin-bottom:8px">📷</div>
+        <div style="font-weight:700;font-size:13px">ARRI Alexa 35 Camera</div>
+        <div style="font-size:11px;color:var(--t3)">Cinema Camera</div>
+        <div style="color:var(--red);font-weight:800;font-size:14px;margin-top:6px">$450.00 / day</div>
+        ${ir('Quantity','1')}
+        ${ir('Total Price','$450.00')}
+        ${ir('Status','<span class="b bav">Approved</span>')}
+        <div style="background:var(--bg);border-radius:var(--r2);padding:10px;border:1px solid var(--bdr);margin-top:8px;font-size:11.5px;color:var(--t2)">Please deliver to Set A. We need it for the morning shoot.</div>
+      </div>
+    </div>`,
+  `<button class="btn btn-g" onclick="cm()">Close</button>${(role==='owner'||role==='manager')?`<button class="btn btn-r" onclick="ntf('Request approved!');cm()">Approve</button>`:''}`);
+}
+function detailPer(){
+  sm('Personnel Request Details',`
+    <div class="g2" style="gap:12px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">PROPOSAL DETAILS</div>
+        ${ir('Request ID','<span style="font-family:monospace;color:var(--red);font-weight:700">#PER-0521</span>')}
+        ${ir('Status','<span class="b bav">Approved</span>')}
+        ${ir('Proposal Type','Nominate Another Person')}
+        ${ir('Proposer','<strong>Alex Johnson</strong>')}
+        ${ir('Nominee','<strong>John Doe</strong>')}
+        ${ir('Current Position','Junior Production Assistant')}
+        ${ir('Start Date','June 1, 2025')}
+        <div style="margin-top:9px"><div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Reason for Proposal</div><div style="font-size:12px;color:var(--t2);line-height:1.6;background:var(--bg);padding:10px;border-radius:6px;border:1px solid var(--bdr)">John has shown excellent leadership and coordination on set. I believe he's ready to take on more responsibility.</div></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">APPROVER ACTIONS</div>
+        <button class="btn btn-gr btn-fw" style="margin-bottom:8px;justify-content:center" onclick="ntf('✅ Proposal accepted!');cm()">✓ Accept Proposal — Mark as completed</button>
+        <button class="btn btn-o btn-fw" style="justify-content:center" onclick="cm();rejectModal('#PER-0521')">✕ Reject Proposal — Enter rejection reason</button>
+      </div>
+    </div>`,
+  `<button class="btn btn-g" onclick="cm()">Close</button>`);
+}
+function detailWH(name){
+  sm(name,`
+    <div style="text-align:center;font-size:42px;margin-bottom:12px">📷</div>
+    ${ir('Asset Code','SMS-CAM-001')}
+    ${ir('Category','Cinema Camera')}
+    ${ir('Location','Room A-01')}
+    ${ir('Condition','Excellent')}
+    ${ir('Total Units','5')}
+    ${ir('Available','<span class="b bav">3 units</span>')}
+    ${ir('On Rent','<span class="b bon">2 units</span>')}
+    ${ir('Broken','<span class="b bgy">0 units</span>')}
+    ${ir('Date Added','June 15, 2023')}
+    ${ir('Status','<div style="display:flex;align-items:center;gap:6px"><div style="width:9px;height:9px;border-radius:50%;background:var(--green)"></div><strong style="color:var(--green)">Available</strong></div>')}
+    <div class="pbg" style="margin-top:11px"><div class="pfill" style="width:40%"></div></div>
+    <div style="font-size:10.5px;color:var(--t3);margin-top:4px">2 of 5 units currently rented (40%)</div>`,
+  `<button class="btn btn-g" onclick="cm()">Close</button>${role!=='guest'?`<button class="btn btn-r" onclick="ntf('Item updated!');cm()">Update</button>`:''}`);
+}
+function urgentReq(){
+  sm('🚨 Urgent Request',`
+    <p style="font-size:11.5px;color:var(--t3);margin-bottom:12px">This request will be escalated immediately to management.</p>
+    <div class="fg"><label class="fl">Item Needed Urgently *</label><input class="fi" placeholder="Item name..."></div>
+    <div class="fg"><label class="fl">Quantity *</label><input class="fi" type="number" value="1" min="1"></div>
+    <div class="fg"><label class="fl">Reason / Situation *</label><textarea class="ft" placeholder="Describe the urgent situation..."></textarea></div>`,
+  `<button class="btn btn-g" onclick="cm()">Cancel</button><button class="btn btn-r" onclick="ntf('🚨 Urgent request sent to management!');cm()">Send Urgent Request</button>`);
+}
+
+// ── INIT ──
+gpInit();
+</script>
+</body>
+</html>
